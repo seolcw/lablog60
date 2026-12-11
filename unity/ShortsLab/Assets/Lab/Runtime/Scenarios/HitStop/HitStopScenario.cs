@@ -27,7 +27,7 @@ namespace ShortsLab.Scenarios
         const float HitImpulse = -280f;  // sandbag tilt speed in deg/s; negative tips it to the right
 
         // Tick strip: one cell per simulation tick, newest on the right.
-        // Frozen ticks are drawn in orange so the length of the freeze can be counted on screen.
+        // Frozen ticks are drawn in yellow so the length of the freeze can be counted on screen.
         const int StripCells = 30;
         const float StripX = 6f;
         const float StripY = 70f;

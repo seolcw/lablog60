@@ -64,7 +64,7 @@ At 60 frames per second a sword swing crosses the enemy in about three frames. W
 
 Switch the demo between **Off** and **6 frames**. Watch the sandbag at the moment of contact. It flashes white either way. With the freeze on, it also shakes in place before it swings away. With the freeze off, it starts swinging immediately and the hit looks like it passed through.
 
-The strip above the characters draws one cell per simulation tick. The white cell is the tick where the hit landed, and the orange cells are frozen ticks. With the freeze on you can count six of them.
+The strip above the characters draws one cell per simulation tick. The white cell is the tick where the hit landed, and the yellow cells are frozen ticks. With the freeze on you can count six of them.
 
 ## How it works
 

@@ -69,7 +69,7 @@ Switch the demo between **Random** and **Trauma** and compare the same bombs.
 Three readouts sit above the character and do not shake with the world:
 
 - The **white bar** is trauma (Trauma mode only).
-- The **orange bar** is the shake amount. In Trauma mode it is always shorter than the white bar, because it is the square.
+- The **yellow bar** is the shake amount. In Trauma mode it is always shorter than the white bar, because it is the square.
 - The **line** is the camera's horizontal offset over the last second. Random mode draws a jagged burst. Trauma mode draws a curve that fades out.
 
 Press **Play it yourself** and drop three small bombs quickly. Trauma stacks, so the third one shakes far harder than the first.
