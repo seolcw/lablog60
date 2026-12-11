@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { glossary } from '../data/glossary';
+import { href } from '../site';
+
+const terms = [...glossary].sort((a, b) => a.en.localeCompare(b.en));
+---
+
+<Base title="Glossary" description="Game development terms in English, Korean and Japanese.">
+  <div class="wrap">
+    <header class="head">
+      <h1>Glossary</h1>
+      <p>The terms used in the posts, in English, Korean and Japanese. Useful when you read CEDEC or NDC material in the original language.</p>
+    </header>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>English</th><th>한국어</th><th>日本語</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          {terms.map((t) => (
+            <tr>
+              <th scope="row">{t.post ? <a href={href(`/posts/${t.post}/`)}>{t.en}</a> : t.en}</th>
+              <td lang="ko">{t.ko}</td>
+              <td lang="ja">{t.ja}</td>
+              <td>{t.meaning}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .head { padding: 48px 0 24px; }
+  .head p { color: var(--muted); max-width: 60ch; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  thead th { font: 12px var(--pixel); color: var(--muted); text-transform: uppercase; border-bottom: 2px solid var(--line); }
+  tbody th { font-weight: 700; white-space: nowrap; }
+  td:last-child { color: var(--muted); min-width: 24ch; }
+</style>

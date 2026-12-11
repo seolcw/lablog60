@@ -1,0 +1,124 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Meta from '../../components/Meta.astro';
+import Demo from '../../components/Demo.astro';
+import CodeViewer from '../../components/CodeViewer.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+---
+
+<Base title={d.title} description={d.hook}>
+  <article class="wrap">
+    {d.draft && <p class="draft">Draft. Sources and wording are still being checked.</p>}
+    <header class="head">
+      <Meta episode={d.episode} field={d.field} level={d.level} date={d.date} />
+      <h1>{d.title}</h1>
+      <p class="hook">{d.hook}</p>
+    </header>
+
+    <div class="cols">
+      <aside class="side">
+        {d.demo && <Demo {...d.demo} />}
+        {d.youtubeId && (
+          <a class="watch" href={`https://www.youtube.com/shorts/${d.youtubeId}`}>Watch the 30-second version</a>
+        )}
+        {d.numbers.length > 0 && (
+          <dl class="numbers">
+            {d.numbers.map((n) => (
+              <div><dt>{n.label}</dt><dd>{n.value}</dd></div>
+            ))}
+          </dl>
+        )}
+      </aside>
+
+      <div class="main">
+        <div class="prose"><Content /></div>
+
+        {d.code.length > 0 && (
+          <section>
+            <h2 id="code">The code</h2>
+            <p class="lead">This is the file the demo runs, read from the repository at build time. Select a note to see the lines it describes.</p>
+            <CodeViewer files={d.code} />
+          </section>
+        )}
+
+        {d.interview.length > 0 && (
+          <section>
+            <h2 id="interview">Interview questions</h2>
+            <p class="lead">Answer out loud before you open them.</p>
+            <div class="cards">
+              {d.interview.map((c, i) => (
+                <details>
+                  <summary><b class="pixel">Q{i + 1}</b>{c.q}</summary>
+                  <p>{c.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {d.sources.length > 0 && (
+          <section>
+            <h2 id="sources">Sources</h2>
+            <ul class="sources">
+              {d.sources.map((s) => (
+                <li>
+                  {s.url ? <a href={s.url}>{s.title}</a> : <b>{s.title}</b>}
+                  <span> — {s.by}{s.year && `, ${s.year}`}</span>
+                  {s.note && <p>{s.note}</p>}
+                </li>
+              ))}
+            </ul>
+            <p class="lead">Nothing on this page is taken from the talks or games above. The demo and the code are our own implementation of the idea.</p>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .draft { margin: 24px 0 0; padding: 8px 12px; border: 2px dashed var(--accent); color: var(--accent); font-size: 14px; }
+  .head { padding: 48px 0 32px; }
+  .head h1 { margin-top: 12px; }
+  .hook { font-size: 20px; color: var(--muted); max-width: 52ch; margin: 12px 0 0; text-wrap: pretty; }
+
+  /* Narrow screens: demo above the text. Wide screens: demo sticks to the right and follows the scroll. */
+  .cols { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+  .side { display: grid; gap: 16px; justify-items: start; align-content: start; }
+  @media (min-width: 1000px) {
+    .cols { grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; }
+    .side { order: 2; position: sticky; top: 16px; align-self: start; }
+  }
+  .main { min-width: 0; }
+  .main :global(.prose > h2:first-child) { margin-top: 0; }
+  .lead { color: var(--muted); max-width: 68ch; margin: 0 0 16px; }
+
+  .watch { font-weight: 700; }
+  .numbers { margin: 0; width: 100%; max-width: 360px; border: 2px solid var(--line); background: var(--panel); }
+  .numbers div { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .numbers div:last-child { border-bottom: 0; }
+  .numbers dt { font: 12px var(--pixel); color: var(--muted); text-transform: uppercase; }
+  .numbers dd { margin: 0; font-family: var(--mono); font-size: 14px; }
+
+  .cards { display: grid; gap: 8px; max-width: 76ch; }
+  details { border: 2px solid var(--line); background: var(--panel); }
+  details[open] { border-color: var(--accent); }
+  summary { cursor: pointer; padding: 12px 14px; font-weight: 700; list-style: none; display: grid; grid-template-columns: 36px 1fr; align-items: baseline; }
+  summary::-webkit-details-marker { display: none; }
+  summary b { color: var(--accent); font-size: 12px; }
+  details p { margin: 0; padding: 0 14px 14px 50px; }
+
+  .sources { padding-left: 20px; max-width: 76ch; }
+  .sources li { margin-bottom: 12px; }
+  .sources span { color: var(--muted); }
+  .sources p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+</style>

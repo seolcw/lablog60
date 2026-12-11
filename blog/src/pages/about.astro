@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, href } from '../site';
+---
+
+<Base title="About" description={`What ${site.name} is and how the posts are made.`}>
+  <div class="wrap">
+    <header class="head"><h1>About</h1></header>
+    <div class="prose">
+      <p>
+        {site.name} takes one game development technique at a time, rebuilds it in Unity, and publishes three things:
+        a short video, a demo you can run in the browser, and the source with the important lines explained.
+      </p>
+      <h2>How a post is made</h2>
+      <ol>
+        <li>Pick a technique from a conference talk (GDC, CEDEC, NDC), a paper, or a technical breakdown of a shipped game.</li>
+        <li>Implement it from scratch in a small Unity project with a fixed 60 Hz simulation, so every run is identical.</li>
+        <li>Record the before and after from that project. The same build runs here as the demo.</li>
+        <li>Write down the tuning values, the common mistakes, and three questions an interviewer might ask.</li>
+      </ol>
+      <h2>Rules</h2>
+      <ul>
+        <li>No footage, slides or screenshots from other people's talks or games. Every image is our own implementation or our own diagram.</li>
+        <li>Every post lists its sources.</li>
+        <li>No leaked material.</li>
+      </ul>
+      <h2>Who</h2>
+      <img class="me" src={href('/avatar.png')} alt="The Lab Log 60 mascot" width="120" height="120" />
+      <p>
+        Written by {site.author}, a computer science student working toward a job as a game client programmer.
+        The implementation is done with the help of an AI coding assistant; every post is read, checked and published by a person.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .head { padding: 48px 0 24px; }
+  .me { width: 120px; height: 120px; image-rendering: pixelated; display: block; margin: 0 0 16px; }
+</style>

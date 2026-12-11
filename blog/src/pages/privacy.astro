@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+---
+
+<Base title="Privacy" description={`What ${site.name} does and does not collect.`}>
+  <div class="wrap">
+    <header class="head"><h1>Privacy</h1></header>
+    <div class="prose">
+      <p>Last updated: 2026-12-11</p>
+      <h2>What this site collects</h2>
+      <p>
+        Nothing. {site.name} is a static site. It has no accounts, no comment system, no analytics and no advertising,
+        and it sets no cookies.
+      </p>
+      <h2>Hosting</h2>
+      <p>
+        The site is served by GitHub Pages. Like any web host, GitHub receives your IP address and browser details when
+        you load a page and may keep them in its server logs. See GitHub's privacy statement for how that data is handled.
+      </p>
+      <h2>Demos</h2>
+      <p>
+        The playable demos run entirely in your browser. They do not send your input or anything else to a server.
+      </p>
+      <h2>Links to other sites</h2>
+      <p>
+        Posts link to YouTube, Instagram, GitHub and the original sources. Those sites have their own privacy policies.
+      </p>
+      <h2>Changes</h2>
+      <p>
+        If analytics or advertising are added later, this page will be updated first to say what is collected and by whom.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .head { padding: 48px 0 24px; }
+</style>

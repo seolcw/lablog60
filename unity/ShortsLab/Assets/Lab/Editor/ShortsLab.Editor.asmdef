@@ -1,0 +1,9 @@
+{
+    "name": "ShortsLab.Editor",
+    "rootNamespace": "ShortsLab.Editor",
+    "references": ["ShortsLab.Runtime"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

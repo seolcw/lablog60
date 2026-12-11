@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import { site, href } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.tagline } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : site.name;
+const path = Astro.url.pathname;
+const nav = [
+  { label: 'Posts', to: '/' },
+  { label: 'Topics', to: '/topics/' },
+  { label: 'Glossary', to: '/glossary/' },
+  { label: 'About', to: '/about/' },
+];
+const isCurrent = (to: string) => (to === '/' ? path === href('/') : path.startsWith(href(to)));
+// Font URLs need the base path too, so @font-face is declared here
+const fontCss = `
+@font-face{font-family:'Galmuri11';src:url('${href('/fonts/Galmuri11.woff2')}') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url('${href('/fonts/Galmuri11-Bold.woff2')}') format('woff2');font-weight:700;font-display:swap}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(href('/og.png'), Astro.site)} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" type="image/png" href={href('/favicon.png')} />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={href('/rss.xml')} />
+    <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    <style set:html={fontCss}></style>
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="logo" href={href('/')}><img src={href('/mascot.png')} alt="" width="40" height="40" />{site.name}</a>
+        <nav aria-label="Main">
+          {nav.map((n) => <a href={href(n.to)} aria-current={isCurrent(n.to) ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} {site.author}. Every demo on this site is our own Unity implementation.</span>
+        <span>
+          <a href={href('/rss.xml')}>RSS</a>
+          {site.youtubeUrl && <> · <a href={site.youtubeUrl}>YouTube</a></>}
+          {site.instagramUrl && <> · <a href={site.instagramUrl}>Instagram</a></>}
+          {site.repoUrl && <> · <a href={site.repoUrl}>GitHub</a></>}
+          {' · '}<a href={href('/privacy/')}>Privacy</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

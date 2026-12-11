@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Meta from './Meta.astro';
+import { href } from '../site';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+const { post } = Astro.props;
+const d = post.data;
+---
+
+<a class="card" href={href(`/posts/${post.id}/`)}>
+  {d.demo && <img src={href(d.demo.poster)} alt="" width="1080" height="1920" loading="lazy" />}
+  <div>
+    <Meta episode={d.episode} field={d.field} level={d.level} />
+    <h2>{d.title}</h2>
+    <p>{d.hook}</p>
+    <span class="tags">{d.demo && 'Playable demo · '}{d.code.length > 0 && 'Source code · '}{d.interview.length} interview questions</span>
+  </div>
+</a>
+
+<style>
+  .card { display: grid; grid-template-columns: 108px 1fr; gap: 20px; padding: 16px; border: 2px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; }
+  .card:hover { border-color: var(--accent); }
+  img { width: 108px; height: 192px; object-fit: cover; object-position: 50% 62%; image-rendering: pixelated; display: block; }
+  h2 { margin: 8px 0 4px; font-size: 24px; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  .tags { font-size: 13px; color: var(--muted); }
+</style>

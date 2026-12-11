@@ -1,0 +1,31 @@
+# 공개 저장소에는 코드만 올린다 (2026-12-11 Secu 결정).
+# 올리는 것: Unity 기법 코드(unity/), 블로그 소스와 데모(blog/), 배포 설정(.github/), LICENSE
+# 나머지(문서, 조사, 주제 은행, 편별 작업물, 영상 템플릿, 도구, 원본 자산)는 이 PC에만 둔다.
+/*
+!/.gitignore
+!/.github/
+!/LICENSE
+!/blog/
+!/unity/
+
+# 내부용 사용 설명서
+/blog/README.md
+/unity/README.md
+
+# Unity 생성물
+unity/*/Library/
+unity/*/Temp/
+unity/*/Obj/
+unity/*/Logs/
+unity/*/UserSettings/
+unity/*/Build/
+unity/*/Builds/
+unity/*.csproj
+unity/*/*.csproj
+unity/*/*.sln
+unity/*/*.slnx
+unity/logs/
+
+# 비밀 값
+.env
+*.key

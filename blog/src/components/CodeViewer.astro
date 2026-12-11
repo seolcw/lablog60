@@ -1,0 +1,140 @@
+---
+// Reads the real source files from the repo at build time. Code is never copied into posts, so the two can't drift apart.
+import fs from 'node:fs';
+import path from 'node:path';
+import { Code } from 'astro:components';
+import { site } from '../site';
+
+interface FileSpec {
+  path: string;
+  from?: number;
+  to?: number;
+  notes: { lines: [number, number]; text: string }[];
+}
+interface Props {
+  files: FileSpec[];
+}
+const { files } = Astro.props;
+const repoRoot = path.resolve(process.cwd(), '..');
+
+const langs: Record<string, string> = { '.cs': 'csharp', '.shader': 'hlsl', '.hlsl': 'hlsl', '.ts': 'ts', '.js': 'js', '.json': 'json' };
+
+const loaded = files.map((f, index) => {
+  const all = fs.readFileSync(path.join(repoRoot, f.path), 'utf8').replace(/\r\n/g, '\n').split('\n');
+  const from = f.from ?? 1;
+  const to = Math.min(f.to ?? all.length, all.length);
+  const lines = all.slice(from - 1, to);
+  // Strip the indentation common to the excerpt
+  const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)![0].length));
+  const code = lines.map((l) => l.slice(indent)).join('\n');
+  const noted = new Set<number>();
+  f.notes.forEach((n) => { for (let i = n.lines[0]; i <= n.lines[1]; i++) noted.add(i); });
+  const dir = path.posix.dirname(f.path);
+  return {
+    index,
+    name: path.posix.basename(f.path),
+    dir,
+    from,
+    to,
+    partial: from > 1 || to < all.length,
+    code,
+    lang: langs[path.extname(f.path)] ?? 'text',
+    notes: f.notes,
+    github: site.repoUrl ? `${site.repoUrl}/blob/${site.repoBranch}/${f.path}#L${from}-L${to}` : '',
+    transformer: {
+      name: 'line-numbers',
+      line(node: any, line: number) {
+        const real = from + line - 1;
+        node.properties['data-n'] = real;
+        node.properties.id = `f${index}-L${real}`;
+        if (noted.has(real)) node.properties.class = [node.properties.class, 'noted'].flat().filter(Boolean).join(' ');
+      },
+    },
+  };
+});
+---
+
+<div class="viewer">
+  {loaded.length > 1 && (
+    <div class="tabs" role="tablist">
+      {loaded.map((f) => (
+        <button class="btn" type="button" role="tab" data-file={f.index} aria-pressed={f.index === 0 ? 'true' : 'false'}>{f.name}</button>
+      ))}
+    </div>
+  )}
+  {loaded.map((f) => (
+    <section class="file" data-file={f.index} hidden={f.index !== 0}>
+      <header>
+        <span class="path">{f.dir}/<b>{f.name}</b></span>
+        <span class="range">{f.partial ? `lines ${f.from}–${f.to}` : `${f.to} lines`}</span>
+        {f.github && <a href={f.github}>View on GitHub</a>}
+      </header>
+      <div class="body">
+        <div class="code">
+          <Code code={f.code} lang={f.lang as any} theme="github-dark" transformers={[f.transformer as any]} />
+        </div>
+        {f.notes.length > 0 && (
+          <ol class="notes">
+            {f.notes.map((n) => (
+              <li>
+                <a href={`#f${f.index}-L${n.lines[0]}`} data-from={n.lines[0]} data-to={n.lines[1]}>
+                  L{n.lines[0]}{n.lines[1] !== n.lines[0] && `–${n.lines[1]}`}
+                </a>
+                <p>{n.text}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .viewer { border: 2px solid var(--line); background: var(--panel); container-type: inline-size; }
+  .tabs { display: flex; gap: 8px; padding: 8px; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
+  header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 10px 14px; border-bottom: 2px solid var(--line); font: 13px var(--mono); color: var(--muted); }
+  header .path { overflow-wrap: anywhere; }
+  header b { color: var(--text); }
+  header a { margin-left: auto; }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* Put the notes beside the code only when the viewer itself is wide */
+  @container (min-width: 900px) { .body:has(.notes) { grid-template-columns: minmax(0, 1fr) 300px; } }
+  .code { min-width: 0; background: var(--code-bg); }
+  .code :global(pre) { margin: 0; padding: 12px 0; background: var(--code-bg) !important; overflow-x: auto; font: 13.5px/1.6 var(--mono); tab-size: 4; }
+  .code :global(.line) { display: inline-block; min-width: 100%; padding-right: 16px; border-left: 3px solid transparent; scroll-margin-top: 80px; }
+  .code :global(.line::before) { content: attr(data-n); display: inline-block; width: 4ch; margin-right: 16px; text-align: right; color: #5b6480; user-select: none; }
+  .code :global(.line.noted) { background: #ffdc641a; border-left-color: #ffdc64; }
+  .code :global(.line.flash) { background: #ffdc6444; }
+  .notes { margin: 0; padding: 14px; list-style: none; display: grid; gap: 14px; align-content: start; border-top: 2px solid var(--line); font-size: 14.5px; line-height: 1.55; }
+  @container (min-width: 900px) { .notes { border-top: 0; border-left: 2px solid var(--line); } }
+  .notes a { font: 700 12px var(--pixel); text-decoration: none; }
+  .notes p { margin: 4px 0 0; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.viewer').forEach((viewer) => {
+    const tabs = viewer.querySelectorAll<HTMLButtonElement>('.tabs button');
+    const panels = viewer.querySelectorAll<HTMLElement>('.file');
+    tabs.forEach((tab) =>
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+        panels.forEach((p) => (p.hidden = p.dataset.file !== tab.dataset.file));
+      }),
+    );
+    // Clicking a note briefly highlights its line
+    viewer.querySelectorAll<HTMLAnchorElement>('.notes a').forEach((a) =>
+      a.addEventListener('click', () => {
+        const file = a.closest<HTMLElement>('.file')!;
+        const from = Number(a.dataset.from), to = Number(a.dataset.to);
+        file.querySelectorAll<HTMLElement>('.line').forEach((line) => {
+          const n = Number(line.dataset.n);
+          if (n >= from && n <= to) {
+            line.classList.add('flash');
+            setTimeout(() => line.classList.remove('flash'), 1200);
+          }
+        });
+      }),
+    );
+  });
+</script>

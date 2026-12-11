@@ -1,0 +1,9 @@
+{
+    "name": "ShortsLab.Runtime",
+    "rootNamespace": "ShortsLab",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

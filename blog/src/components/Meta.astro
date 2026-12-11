@@ -1,0 +1,20 @@
+---
+import { fields, levelNames, type FieldId } from '../site';
+
+interface Props {
+  episode: number;
+  field: FieldId;
+  level: number;
+  date?: Date;
+}
+const { episode, field, level, date } = Astro.props;
+---
+
+<div class="meta">
+  <span class="ep">LOG {String(episode).padStart(2, '0')}</span>
+  <span>{fields[field]}</span>
+  <span class="lv" title={levelNames[level]}>
+    LV {[1, 2, 3].map((n) => <b class={n <= level ? 'on' : ''} />)}
+  </span>
+  {date && <time datetime={date.toISOString().slice(0, 10)}>{date.toISOString().slice(0, 10)}</time>}
+</div>
