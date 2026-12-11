@@ -36,9 +36,10 @@ namespace ShortsLab
             root = new GameObject($"Lab_{scenarioId}_{Variant}");
             cameraObject = new GameObject("LabCamera");
             cameraObject.transform.SetParent(root.transform, false);
-            Renderer = new LabRenderer(cameraObject.AddComponent<Camera>(), scale);
+            var cam = cameraObject.AddComponent<Camera>();
+            Renderer = new LabRenderer(cam, scale, Scenario.Stage3D);
 
-            Ctx = new LabContext(root.transform, parameters, scale);
+            Ctx = new LabContext(root.transform, parameters, scale) { Camera = cam, Look = Renderer.Look };
             ShowDebug = parameters.GetBool("debug", true);
 
             Scenario.Init(Ctx, Variant);
@@ -66,7 +67,8 @@ namespace ShortsLab
         {
             Scenario.SyncVisuals();
             overlay.Clear();
-            if (ShowDebug) Scenario.DrawDebug(overlay);
+            if (Scenario.Stage3D) Scenario.DrawHud(overlay);
+            else if (ShowDebug) Scenario.DrawDebug(overlay);
             Renderer.Render(Ctx.CameraCenter + Ctx.CameraOffset, Ctx.Background, overlay);
         }
 

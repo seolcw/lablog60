@@ -8,17 +8,17 @@ level: 1
 tags: [combat, timing, juice]
 draft: true
 demo:
-  scenario: hitstop
+  scenario: hitstophd
   variants:
     - { id: before, label: "Off" }
     - { id: after, label: "6 frames" }
   initial: after
-  poster: /posters/hitstop.png
+  poster: /posters/hitstop-hd.png
   manualHint: "Arrow keys or A/D to walk, Z or J to attack."
 numbers:
   - { label: "Freeze length", value: "6 frames (0.1 s at 60 fps)" }
   - { label: "Attack startup / active / recovery", value: "5 / 3 / 12 frames" }
-  - { label: "Victim shake", value: "±1 px, alternating every frame" }
+  - { label: "Victim shake", value: "A small offset that flips sign every frame" }
   - { label: "White flash", value: "5 frames (the freeze holds it longer)" }
 code:
   - path: unity/ShortsLab/Assets/Lab/Runtime/Scenarios/HitStop/HitStopScenario.cs
@@ -58,19 +58,19 @@ sources:
 
 Hitstop (also called hit pause or hit freeze) stops the game for a few frames at the moment an attack connects. Nothing else changes: the damage, the knockback and the animation are the same. The only difference is that the impact pose stays on screen long enough to be seen.
 
-At 60 frames per second a sword swing crosses the enemy in about three frames. Without a pause, the frame where the blade touches the target is gone in 16 milliseconds. With a six-frame freeze that frame is held for a tenth of a second, and the player reads it as resistance: the blade met something heavy.
+At 60 frames per second a punch is in contact with its target for about three frames. Without a pause, the frame where the fist touches the target is gone in 16 milliseconds. With a six-frame freeze that frame is held for a tenth of a second, and the player reads it as resistance: the fist met something heavy.
 
 ## Try it
 
-Switch the demo between **Off** and **6 frames**. Watch the sandbag at the moment of contact. It flashes white either way. With the freeze on, it also shakes in place before it swings away. With the freeze off, it starts swinging immediately and the hit looks like it passed through.
+Switch the demo between **Off** and **6 frames**. Watch the training dummy at the moment of contact. It flashes white either way. With the freeze on, it also shakes in place before it swings away. With the freeze off, it starts swinging immediately and the hit looks like it passed through.
 
-The strip above the characters draws one cell per simulation tick. The white cell is the tick where the hit landed, and the yellow cells are frozen ticks. With the freeze on you can count six of them.
+The strip under the characters draws one cell per simulation tick. The white cell is the tick where the hit landed, and the yellow cells are frozen ticks. With the freeze on you can count six of them.
 
 ## How it works
 
 The simulation runs at a fixed 60 ticks per second. When a hit lands, a counter is set to the freeze length. While the counter is above zero, the tick function returns before updating anything. Three details make it read well:
 
-1. **Only the victim shakes.** A one-pixel offset that flips every frame shows who took the hit. If the attacker shook as well, the direction of the force would be unclear.
+1. **Only the victim shakes.** A tiny offset that flips every frame shows who took the hit. If the attacker shook as well, the direction of the force would be unclear.
 2. **Effects spawn before the freeze, and move after it.** Sparks appear at the contact point in the same tick as the hit, take one step, then hang in the air until the freeze ends. That is this demo's choice; many games let particles keep playing over the freeze.
 3. **The length is counted in frames.** Six frames is six ticks on every machine, which keeps recordings and replays identical.
 

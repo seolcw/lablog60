@@ -28,6 +28,12 @@ namespace ShortsLab
         /// <summary>Upscale factor. Larger means bigger pixels and less room on screen. Must satisfy LabConst.IsValidScale.</summary>
         public virtual int PixelScale => 12;
 
+        /// <summary>
+        /// True for an HD-2D stage: a perspective camera at full resolution with lights, shadows and a post chain
+        /// (depth of field, bloom, fog). The scenario places Ctx.Camera itself and tunes Ctx.Look.
+        /// </summary>
+        public virtual bool Stage3D => false;
+
         public void Init(LabContext ctx, string variant)
         {
             Ctx = ctx;
@@ -49,6 +55,9 @@ namespace ShortsLab
 
         /// <summary>Debug overlays such as hitboxes.</summary>
         public virtual void DrawDebug(DebugDraw d) { }
+
+        /// <summary>Flat shapes drawn over the finished image, in output pixels (origin bottom-left). 3D stages only.</summary>
+        public virtual void DrawHud(DebugDraw d) { }
     }
 
     /// <summary>Finds Scenario subclasses automatically and creates them by id.</summary>

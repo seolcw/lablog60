@@ -31,7 +31,7 @@ namespace ShortsLab
         const float WireY = 1300f, WireX0 = 260f, WireX1 = 820f;
         const int Cells = 14;
         const float CellPitch = 66f, CellSize = 60f;
-        const float BodyW = 110f, BodyH = 150f;
+        const float BodyW = 104f, BodyH = 176f; // the guess outline around a mascot (92 x 170 px)
         const int Loop = 540;
 
         // Step-by-step view: how long each stage is held, in ticks.
@@ -55,8 +55,10 @@ namespace ShortsLab
 
         sealed class FighterView
         {
-            public Shape Body, EyeA, EyeB, Band, Arm, Shadow;
-            public Color Color;
+            public Mascot Body;
+            public Shape Shadow;
+            public float LastX, LastY;
+            public int Landed; // ticks left of the landing squat
         }
 
         enum Stage { None, Wrong, Rewind, Replay, Done }
@@ -84,6 +86,7 @@ namespace ShortsLab
         int stageTick, replayIndex, rollFrom;
         GameState wrongState;
         readonly List<GameState> replay = new List<GameState>();
+        readonly List<GameState> guessed = new List<GameState>();
 
         FighterView viewA, viewB;
         Shape ghostRing, hitFlash, nowRing, lampPress, lampScreen, token;
@@ -153,6 +156,13 @@ namespace ShortsLab
             // 2. Hand over whatever arrives on this frame. A wrong guess is repaired inside this call.
             GameState before = net.State;
             int rollbacks = net.Rollbacks;
+            if (stepMode)
+            {
+                // Keep the guessed timeline, so the rewind can be shown walking back through it.
+                guessed.Clear();
+                for (int f = Mathf.Max(0, now - lag); f < now; f++) guessed.Add(net.Saved(f));
+                guessed.Add(before);
+            }
             for (int i = 0; i < packets.Count; i++)
             {
                 if (packets[i].Arrive != now) continue;
@@ -227,9 +237,10 @@ namespace ShortsLab
             switch (stage)
             {
                 case Stage.Wrong:
-                    if (stageTick >= wrongTicks) { stage = Stage.Rewind; stageTick = 0; shown = replay[0]; }
+                    if (stageTick >= wrongTicks) { stage = Stage.Rewind; stageTick = 0; }
                     break;
                 case Stage.Rewind:
+                    shown = guessed[Mathf.Clamp(guessed.Count - 1 - Rewound, 0, guessed.Count - 1)];
                     if (stageTick >= rewindTicks) { stage = Stage.Replay; stageTick = 0; replayIndex = 1; shown = replay[1]; }
                     break;
                 case Stage.Replay:
@@ -265,7 +276,10 @@ namespace ShortsLab
             if (shown.HitFlash > 0)
             {
                 float r = 30f + (6 - shown.HitFlash) * 14f;
-                hitFlash.Size(r * 2f, r * 2f).At((shown.A.X + shown.B.X) / 2f, Ground + 85f)
+                // Centered where the fist lands: on the side of whoever got hit.
+                Fighter hit = shown.B.Stun >= shown.A.Stun ? shown.B : shown.A;
+                Fighter by = shown.B.Stun >= shown.A.Stun ? shown.A : shown.B;
+                hitFlash.Scale(r / 120f).At(hit.X + Mathf.Sign(by.X - hit.X) * 36f, Ground + 60f)
                     .Tint(new Color(1f, 1f, 1f, shown.HitFlash / 6f));
             }
 
@@ -279,32 +293,38 @@ namespace ShortsLab
         void DrawFighter(FighterView v, Fighter f, float face)
         {
             bool air = f.Y > 0f;
-            float stretch = air ? Mathf.Clamp(f.Vy * 0.8f, -12f, 16f) : 0f;
-            float h = BodyH + stretch;
-            float w = BodyW - stretch * 0.5f;
-            float cx = f.X, cy = Ground + h / 2f + f.Y;
-            bool hurt = f.Stun > FightRules.StunFrames - 6;
+            if (!air && v.LastY > 0f) v.Landed = 7;
+            else if (v.Landed > 0) v.Landed--;
 
-            v.Body.Size(w, h).At(cx, cy).Tint(hurt ? Color.Lerp(v.Color, Color.white, 0.6f) : v.Color)
-                .Turn(f.Stun > 0 ? face * 9f : 0f);
-            v.EyeA.At(face * 20f - 15f, 22f);
-            v.EyeB.At(face * 20f + 15f, 22f);
-            v.Band.Size(w, 18f).At(0f, h / 2f - 40f);
-
-            v.Arm.Visible = f.Punch > 0;
-            if (f.Punch > 0)
+            v.Body.Apply(new MascotPose
             {
-                int t = FightRules.PunchFrames - f.Punch;
-                float ext = t <= FightRules.PunchHitsAt ? t / (float)FightRules.PunchHitsAt
-                    : t <= 8 ? 1f : (FightRules.PunchFrames - t) / 6f;
-                float len = 34f + 96f * ext;
-                v.Arm.Size(len, 36f).At(cx + face * (40f + len / 2f), cy + 4f);
-            }
+                X = f.X,
+                FeetY = Ground + f.Y,
+                Side = face > 0f ? 1 : -1,
+                Walking = Mathf.Abs(f.X - v.LastX) > 0.5f && f.Stun == 0,
+                WalkPhase = f.X * 0.055f, // tied to position, so stepping back in time plays the steps backwards
+                Air = air,
+                Vy = f.Vy,
+                Punch = f.Punch > 0 ? PunchReach(f.Punch) : -1f,
+                Hurt = f.Stun > 0,
+                Flash = Mathf.Clamp01((f.Stun - (FightRules.StunFrames - 6)) / 6f) * 0.8f,
+                Crouch = v.Landed / 7f,
+                Frame = Ctx.Frame,
+            });
+            v.LastX = f.X;
+            v.LastY = f.Y;
 
             float shrink = Mathf.Clamp01(1f - f.Y / 260f);
-            v.Shadow.Size(40f + 70f * shrink, 14f).At(cx, Ground - 4f);
+            v.Shadow.Size(40f + 70f * shrink, 14f).At(f.X, Ground - 4f);
         }
 
+        // 0..1: out fast, held, then pulled back.
+        static float PunchReach(int punchLeft)
+        {
+            int t = FightRules.PunchFrames - punchLeft;
+            return t <= FightRules.PunchHitsAt ? t / (float)FightRules.PunchHitsAt
+                : t <= 8 ? 1f : (FightRules.PunchFrames - t) / 6f;
+        }
         void DrawGhost()
         {
             Fighter g = stage != Stage.None ? wrongState.B : ghost;
@@ -364,7 +384,7 @@ namespace ShortsLab
                             break;
                         case Stage.Rewind:
                             if (k == 0) { c = Red; mark = "x"; }
-                            if (k >= replay.Count - 1 - Rewound) { c = Pale; mark = ""; }
+                            if (k > replay.Count - 1 - Rewound) { c = Pale; mark = ""; }
                             break;
                         case Stage.Replay:
                             if (k < replayIndex) { c = Green; mark = ""; } else { c = Pale; mark = ""; }
@@ -385,7 +405,7 @@ namespace ShortsLab
 
             // The outlined cell is the frame on screen. While rewinding it jumps back, then walks forward again.
             int cursor = Cells - 1;
-            if (stage == Stage.Rewind) cursor = Cells - 1 - (newest - rollFrom) - 1 + (replay.Count - 1 - Rewound);
+            if (stage == Stage.Rewind) cursor = Cells - 1 - (newest - rollFrom) + (replay.Count - 1 - Rewound);
             if (stage == Stage.Replay || stage == Stage.Done) cursor = Cells - 1 - (newest - rollFrom) - 1 + replayIndex;
             cursor = Mathf.Clamp(cursor, 0, Cells - 1);
             nowRing.Visible = net.Now > 0;
@@ -476,11 +496,11 @@ namespace ShortsLab
             kit.Rect("FloorTop", 23, sw, floorH / 2f, 0f, Pale).At(sx, Ground - floorH / 4f);
             kit.Rect("FloorLine", 24, sw, 6f, 0f, VectorKit.Hex(0xd3cab6)).At(sx, Ground - 3f);
 
-            viewA = BuildFighter("A", Orange, OrangeDark);
-            viewB = BuildFighter("B", Teal, TealDark);
+            viewA = BuildFighter("A", MascotLook.Hero(), 0);
+            viewB = BuildFighter("B", MascotLook.Rival(), 1);
             ghostRing = kit.Ring("Ghost", 26, BodyW, BodyH, 42f, 6, Teal);
             ghostRing.Visible = false;
-            hitFlash = kit.Circle("HitFlash", 34, 30f, Color.white);
+            hitFlash = kit.Circle("HitFlash", 34, 120f, Color.white); // drawn large and scaled down, so it stays round
             hitFlash.Visible = false;
 
             // --- Frame strip ---
@@ -514,16 +534,11 @@ namespace ShortsLab
             kit.Text("LampScreenText", 50, 40, Soft, "game uses it", TextAnchor.MiddleLeft, true).transform.localPosition = new Vector3(TrackX1 + 96f, ButtonY, 0f);
         }
 
-        FighterView BuildFighter(string name, Color color, Color dark)
+        FighterView BuildFighter(string name, MascotLook look, int seed)
         {
-            var v = new FighterView { Color = color };
+            var v = new FighterView();
             v.Shadow = kit.Rect(name + "Shadow", 25, 110f, 14f, 7f, new Color(0f, 0f, 0f, 0.14f));
-            v.Arm = kit.Rect(name + "Arm", 30, 40f, 36f, 18f, dark);
-            v.Arm.Visible = false;
-            v.Body = kit.Rect(name + "Body", 31, BodyW, BodyH, 42f, color);
-            v.Band = kit.Rect(name + "Band", 32, BodyW, 18f, 0f, dark, v.Body.Sr.transform);
-            v.EyeA = kit.Circle(name + "EyeA", 33, 10f, Ink, v.Body.Sr.transform);
-            v.EyeB = kit.Circle(name + "EyeB", 33, 10f, Ink, v.Body.Sr.transform);
+            v.Body = new Mascot(Ctx, name, look, 27, 2f, seed);
             return v;
         }
     }

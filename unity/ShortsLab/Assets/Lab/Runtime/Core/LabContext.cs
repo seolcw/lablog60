@@ -29,6 +29,12 @@ namespace ShortsLab
 
         public Color Background = LabPalette.Background;
 
+        /// <summary>The session camera. Only 3D stages (Scenario.Stage3D) should move it.</summary>
+        public Camera Camera;
+
+        /// <summary>Post-processing settings of a 3D stage; null otherwise.</summary>
+        public Hd2dLook Look;
+
         readonly List<Object> owned = new List<Object>();
 
         public LabContext(Transform root, LabParams parameters, int scale)

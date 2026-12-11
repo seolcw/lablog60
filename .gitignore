@@ -29,3 +29,6 @@ unity/logs/
 # 비밀 값
 .env
 *.key
+
+# Copyrighted reference photo: look only, never publish
+assets/mascot/reference.png
