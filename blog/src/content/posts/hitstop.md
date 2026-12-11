@@ -6,7 +6,8 @@ episode: 1
 field: feel
 level: 1
 tags: [combat, timing, juice]
-draft: true
+draft: false
+youtubeId: QfL7fZPusfU
 demo:
   scenario: hitstophd
   variants:
