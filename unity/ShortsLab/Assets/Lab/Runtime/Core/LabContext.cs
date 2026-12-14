@@ -35,6 +35,9 @@ namespace ShortsLab
         /// <summary>Post-processing settings of a 3D stage; null otherwise.</summary>
         public Hd2dLook Look;
 
+        /// <summary>The hitbox overlay switch. 3D stages draw their own boxes, so they read it here.</summary>
+        public bool ShowDebug = true;
+
         readonly List<Object> owned = new List<Object>();
 
         public LabContext(Transform root, LabParams parameters, int scale)

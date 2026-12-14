@@ -65,6 +65,7 @@ namespace ShortsLab
 
         public void Render()
         {
+            Ctx.ShowDebug = ShowDebug;
             Scenario.SyncVisuals();
             overlay.Clear();
             if (Scenario.Stage3D) Scenario.DrawHud(overlay);

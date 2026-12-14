@@ -137,10 +137,13 @@ namespace ShortsLab
 
         float rootZ;
 
+        /// <summary>Leans the flat figure back by this many degrees, for stages seen from above.</summary>
+        public float Tilt;
+
         public void Apply(MascotPose p)
         {
             root.localPosition = new Vector3(Mathf.Round(p.X / snap) * snap, Mathf.Round(p.FeetY / snap) * snap, rootZ);
-            root.localRotation = Quaternion.Euler(0f, 0f, p.Hurt ? p.Side * 9f : 0f);
+            root.localRotation = Quaternion.Euler(Tilt, 0f, p.Hurt ? p.Side * 9f : 0f);
 
             bool punching = p.Punch >= 0f;
             float swing = p.Walking && !p.Air ? Mathf.Sin(p.WalkPhase) : 0f;
