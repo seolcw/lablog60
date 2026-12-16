@@ -21,6 +21,7 @@ const posts = defineCollection({
         initial: z.string(),
         poster: z.string(), // path relative to public/
         manualHint: z.string().optional(),
+        overlayLabel: z.string().default('Hitboxes'), // name of the button that shows and hides the overlay
       })
       .optional(),
     numbers: z.array(z.object({ label: z.string(), value: z.string() })).default([]), // tuning values
