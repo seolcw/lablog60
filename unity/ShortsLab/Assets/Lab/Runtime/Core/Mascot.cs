@@ -137,6 +137,9 @@ namespace ShortsLab
 
         float rootZ;
 
+        /// <summary>Depth of the figure in an HD-2D stage, for characters that also walk toward and away from the camera.</summary>
+        public float StageZ { set => rootZ = value; }
+
         /// <summary>Leans the flat figure back by this many degrees, for stages seen from above.</summary>
         public float Tilt;
 
