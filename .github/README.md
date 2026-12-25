@@ -35,7 +35,7 @@ Each post has the short, the source it is based on, the key lines of code explai
 | 13 | Falling Sand | Procedural generation | [Post](https://seolcw.github.io/lablog60/posts/sand/) | [Short](https://youtube.com/shorts/IX55CD8klkA) | [`Sand/`](../unity/ShortsLab/Assets/Lab/Runtime/Scenarios/Sand/) |
 | 14 | Boids | AI & pathfinding | [Post](https://seolcw.github.io/lablog60/posts/boids/) | [Short](https://youtube.com/shorts/Q2WrFLwbDQc) | [`Boids/`](../unity/ShortsLab/Assets/Lab/Runtime/Scenarios/Boids/) |
 | 15 | Three Numbers for a Spring | Game feel | [Post](https://seolcw.github.io/lablog60/posts/spring/) | [Short](https://youtube.com/shorts/2lxMO6xUkrw) | [`Spring/`](../unity/ShortsLab/Assets/Lab/Runtime/Scenarios/Spring/) |
-| 16 | A Village That Builds Itself | Procedural generation | [Post](https://seolcw.github.io/lablog60/posts/wfc/) | [Short](https://youtube.com/shorts/MQ3AfikpCVs) | [`Wfc/`](../unity/ShortsLab/Assets/Lab/Runtime/Scenarios/Wfc/) |
+| 16 | A Village That Builds Itself | Procedural generation | [Post](https://seolcw.github.io/lablog60/posts/wfc/) |  | [`Wfc/`](../unity/ShortsLab/Assets/Lab/Runtime/Scenarios/Wfc/) |
 <!-- techniques:end -->
 
 ## Running it

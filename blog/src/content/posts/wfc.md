@@ -7,7 +7,6 @@ field: procedural
 level: 2
 tags: [wave-function-collapse, constraint-propagation, tilemaps, procedural-generation]
 draft: false
-youtubeId: MQ3AfikpCVs
 demo:
   scenario: wfc
   variants:
